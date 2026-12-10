@@ -44,15 +44,6 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_messages_created ON messages (created_at);
 `);
 
-// Colunas de "ouvindo agora" (adicionadas se ainda não existirem).
-const memberCols = db.prepare('PRAGMA table_info(members)').all().map((c) => c.name);
-if (!memberCols.includes('listening_url')) {
-  db.exec(`ALTER TABLE members ADD COLUMN listening_url TEXT NOT NULL DEFAULT ''`);
-}
-if (!memberCols.includes('listening_title')) {
-  db.exec(`ALTER TABLE members ADD COLUMN listening_title TEXT NOT NULL DEFAULT ''`);
-}
-
 db.exec(`
   -- Bilhetes fixados no mural da escola.
   CREATE TABLE IF NOT EXISTS mural_notes (
@@ -127,28 +118,15 @@ function muralQuotaFor(username) {
   return { muralLeft, nextMuralAt };
 }
 
-// Só aceita links do Spotify.
-function isSpotifyUrl(value) {
-  try {
-    const u = new URL(value);
-    if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
-    return u.hostname === 'spotify.com' || u.hostname.endsWith('.spotify.com');
-  } catch (e) {
-    return false;
-  }
-}
-
 function boardPayload(me) {
   const members = db
     .prepare(
-      'SELECT username, last_seen_at, listening_url, listening_title FROM members ORDER BY username COLLATE NOCASE ASC'
+      'SELECT username, last_seen_at FROM members ORDER BY username COLLATE NOCASE ASC'
     )
     .all()
     .map((m) => ({
       username: m.username,
       status: presenceStatus(m.last_seen_at),
-      listeningUrl: m.listening_url || '',
-      listeningTitle: m.listening_title || '',
     }));
 
   const messages = db
@@ -174,15 +152,10 @@ function boardPayload(me) {
     const member = db.prepare('SELECT username FROM members WHERE username = ?').get(me);
     if (member) {
       const quota = quotaFor(me);
-      const row = db
-        .prepare('SELECT listening_url, listening_title FROM members WHERE username = ?')
-        .get(me);
       meInfo = {
         username: me,
         ...quota,
         ...muralQuotaFor(me),
-        listeningUrl: row.listening_url || '',
-        listeningTitle: row.listening_title || '',
       };
     }
   }
@@ -300,32 +273,6 @@ app.post('/api/nudge', (req, res) => {
   db.prepare('UPDATE members SET last_seen_at = ? WHERE username = ?').run(now(), username);
 
   res.status(201).json({ ok: true });
-});
-
-// POST /api/listening  { username, url, title }
-// "Ouvindo agora": salva o link do Spotify (ou limpa, com url vazia).
-app.post('/api/listening', (req, res) => {
-  const username = typeof req.body.username === 'string' ? req.body.username.trim() : '';
-  const url = typeof req.body.url === 'string' ? req.body.url.trim() : '';
-  const title = typeof req.body.title === 'string' ? req.body.title.trim().slice(0, 80) : '';
-
-  const member = db.prepare('SELECT username FROM members WHERE username = ?').get(username);
-  if (!member) {
-    return res.status(403).json({ error: 'username não cadastrado. cadastre-se primeiro.' });
-  }
-
-  if (url) {
-    if (url.length > 300) return res.status(400).json({ error: 'link muito longo' });
-    if (!isSpotifyUrl(url)) {
-      return res.status(400).json({ error: 'o link precisa ser do spotify (open.spotify.com)' });
-    }
-  }
-
-  db.prepare(
-    'UPDATE members SET listening_url = ?, listening_title = ?, last_seen_at = ? WHERE username = ?'
-  ).run(url, title, now(), username);
-
-  res.json({ ok: true, listeningUrl: url, listeningTitle: title });
 });
 
 // GET /api/mural — lista os bilhetes fixados no mural.
