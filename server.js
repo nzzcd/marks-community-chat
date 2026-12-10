@@ -58,7 +58,6 @@ db.exec(`
 `);
 
 const MS_PER_HOUR = 60 * 60 * 1000;
-const MAX_MESSAGES_PER_HOUR = 3;
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -72,26 +71,6 @@ function presenceStatus(lastSeenAt) {
   if (diff < 90 * 1000) return 'online'; // visto há menos de 90s
   if (diff < 10 * 60 * 1000) return 'ausente'; // visto há menos de 10 min
   return 'offline';
-}
-
-// Conta quantas mensagens o usuário enviou na última hora e quando a próxima
-// mensagem será liberada (a mensagem mais antiga da janela + 1 hora).
-function quotaFor(username) {
-  const windowStart = now() - MS_PER_HOUR;
-  const rows = db
-    .prepare(
-      `SELECT created_at FROM messages
-        WHERE username = ? AND kind = 'message' AND created_at >= ?
-        ORDER BY created_at ASC`
-    )
-    .all(username, windowStart);
-
-  const used = rows.length;
-  const messagesLeft = Math.max(0, MAX_MESSAGES_PER_HOUR - used);
-  const nextMessageAt =
-    used >= MAX_MESSAGES_PER_HOUR ? rows[0].created_at + MS_PER_HOUR : null;
-
-  return { used, messagesLeft, nextMessageAt };
 }
 
 // Mural: recados somem após 1 hora. Apaga os vencidos do banco.
@@ -151,10 +130,8 @@ function boardPayload(me) {
   if (me) {
     const member = db.prepare('SELECT username FROM members WHERE username = ?').get(me);
     if (member) {
-      const quota = quotaFor(me);
       meInfo = {
         username: me,
-        ...quota,
         ...muralQuotaFor(me),
       };
     }
@@ -179,8 +156,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 // ---------------------------------------------------------------------------
 
 // GET /api/board?me=username
-// Devolve membros, mensagens e a cota de quem está pedindo. Também atualiza
-// o last_seen de quem pediu (serve de heartbeat de presença).
+// Devolve membros, mensagens e a cota do mural de quem está pedindo. Também
+// atualiza o last_seen de quem pediu (serve de heartbeat de presença).
 app.get('/api/board', (req, res) => {
   const me = typeof req.query.me === 'string' ? req.query.me.trim() : '';
   if (me) {
@@ -211,11 +188,11 @@ app.post('/api/register', (req, res) => {
     now()
   );
 
-  res.status(201).json({ username, ...quotaFor(username) });
+  res.status(201).json({ username });
 });
 
 // POST /api/message  { username, text, bold, italic, underline, font }
-// Envia uma mensagem. Limite: 3 por hora por username (429 quando esgota).
+// Envia uma mensagem. Sem limite de quantidade: pode enviar quantas quiser.
 app.post('/api/message', (req, res) => {
   const username = typeof req.body.username === 'string' ? req.body.username.trim() : '';
   const text = typeof req.body.text === 'string' ? req.body.text.trim() : '';
@@ -226,14 +203,6 @@ app.post('/api/message', (req, res) => {
   const member = db.prepare('SELECT username FROM members WHERE username = ?').get(username);
   if (!member) {
     return res.status(403).json({ error: 'username não cadastrado. cadastre-se primeiro.' });
-  }
-
-  const quota = quotaFor(username);
-  if (quota.messagesLeft <= 0) {
-    return res.status(429).json({
-      error: 'você já usou suas 3 mensagens desta hora',
-      ...quota,
-    });
   }
 
   const info = db
@@ -253,12 +222,11 @@ app.post('/api/message', (req, res) => {
 
   db.prepare('UPDATE members SET last_seen_at = ? WHERE username = ?').run(now(), username);
 
-  res.status(201).json({ id: info.lastInsertRowid, ...quotaFor(username) });
+  res.status(201).json({ id: info.lastInsertRowid });
 });
 
 // POST /api/nudge  { username }
-// "Chamar atenção": registra uma linha de nudge no chat (não conta no limite
-// de 3 mensagens por hora).
+// "Chamar atenção": registra uma linha de nudge no chat.
 app.post('/api/nudge', (req, res) => {
   const username = typeof req.body.username === 'string' ? req.body.username.trim() : '';
 
@@ -292,8 +260,7 @@ app.get('/api/mural', (req, res) => {
 
 // POST /api/mural  { username, title, text }
 // Fixa um bilhete no mural. Limite: 1 recado por hora por username (429
-// quando esgota). O recado some sozinho após 1 hora. Não conta no limite
-// de 3 mensagens por hora do chat.
+// quando esgota). O recado some sozinho após 1 hora.
 app.post('/api/mural', (req, res) => {
   const username = typeof req.body.username === 'string' ? req.body.username.trim() : '';
   const title = typeof req.body.title === 'string' ? req.body.title.trim() : '';

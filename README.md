@@ -9,9 +9,8 @@ abre o mesmo link vê as mensagens e a lista de membros ao vivo.
   repetido é recusado pelo servidor. O nome fica salvo no navegador
   (localStorage), então fechar e abrir de novo mantém o mesmo username. Tem o
   botão **"trocar de usuário"** pra sair e escolher outro.
-- **limite de 3 mensagens por hora:** controlado no servidor, por username.
-  A caixa mostra quantas mensagens restam; quando acaba, ela trava e mostra
-  uma contagem regressiva até liberar a próxima.
+- **mensagens sem limite:** pode enviar quantas mensagens quiser no chat,
+  sem cota por hora e sem trava.
 - **presença:** bolinha verde (online), amarela (ausente) ou cinza (offline)
   conforme a última atividade de cada membro.
 - **chamar atenção:** o botão 📣 balança a janela inteira pra todo mundo e
@@ -20,16 +19,11 @@ abre o mesmo link vê as mensagens e a lista de membros ao vivo.
   navegador) e usar negrito, itálico e sublinhado ao escrever.
 - **visual 2004:** monitor bege, barra azul, marca d'água "FHS" bem clarinha
   atrás das mensagens, datas em **2004** e relógio no rodapé.
-- **ouvindo agora:** na lista de membros, cada pessoa pode colar um link do
-  Spotify e o nome da música (opcional). Aparece um "♪ ouvindo agora" do
-  lado do nome dela, clicável, que abre o Spotify numa nova aba. Dá pra
-  trocar ou limpar quando quiser.
 - **mural da escola:** aba 📌 ao lado do chat, um quadro de cortiça onde
   qualquer pessoa cadastrada pode fixar um bilhete (título + recado de até
   200 caracteres). Todo mundo vê; só quem fixou pode remover o seu. Cada
   pessoa só pode fixar **1 recado por hora** (com contagem regressiva na
-  tela) e **os recados somem sozinhos após 1 hora**. Fixar no mural não
-  gasta o limite de mensagens.
+  tela) e **os recados somem sozinhos após 1 hora**.
 - **celular:** a lista de membros vira uma barrinha expansível no topo.
 
 ## como funciona (técnico, resumido)
@@ -41,7 +35,7 @@ abre o mesmo link vê as mensagens e a lista de membros ao vivo.
   serviço externo pago.
 - Endpoints: `GET /api/board`, `POST /api/register`, `POST /api/message`,
   `POST /api/nudge`, `POST /api/heartbeat`,
-  `POST /api/listening`, `GET /api/mural`, `POST /api/mural`,
+  `GET /api/mural`, `POST /api/mural`,
   `POST /api/mural/delete`.
 
 > ⚠️ **plano gratuito do Render:** o disco é efêmero — quando o serviço
@@ -87,8 +81,8 @@ simples é pelo GitHub:
    do lado, com a bolinha verde.
 3. Mande uma mensagem num navegador: ela deve aparecer no outro em até
    3 segundos.
-4. Envie 3 mensagens seguidas com o mesmo username: na 4ª, a caixa trava e
-   mostra a contagem regressiva.
+4. Envie várias mensagens seguidas com o mesmo username: todas devem
+   aparecer no outro navegador, sem travar e sem limite.
 5. Feche e reabra a aba: o username continua o mesmo (sem pedir cadastro
    de novo).
 6. Clique em **"chamar atenção"**: a janela balança nos dois navegadores.
