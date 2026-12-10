@@ -611,7 +611,11 @@ bindFmt(els.btnItalic, 'italic');
 bindFmt(els.btnUnderline, 'underline');
 
 els.membersToggle.addEventListener('click', () => {
-  els.sidebar.classList.toggle('open');
+  const open = els.sidebar.classList.toggle('open');
+  // setinha vira para cima quando o painel está aberto
+  const arrow = $('membersArrow');
+  if (arrow) arrow.textContent = open ? '▴' : '▾';
+  els.membersToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
 });
 
 // ---------------------------------------------------------------------------
