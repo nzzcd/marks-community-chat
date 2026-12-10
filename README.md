@@ -7,8 +7,9 @@ abre o mesmo link vê as mensagens e a lista de membros ao vivo.
 
 - **cadastro de username:** na primeira vez, a pessoa escolhe um nome. Nome
   repetido é recusado pelo servidor. O nome fica salvo no navegador
-  (localStorage), então fechar e abrir de novo mantém o mesmo username. Tem o
-  botão **"trocar de usuário"** pra sair e escolher outro.
+  (localStorage), então fechar e abrir de novo mantém o mesmo username.
+  Não dá pra trocar de username depois de cadastrar: o nome fica preso
+  a esse navegador.
 - **mensagens sem limite:** pode enviar quantas mensagens quiser no chat,
   sem cota por hora e sem trava.
 - **presença:** bolinha verde (online), amarela (ausente) ou cinza (offline)
