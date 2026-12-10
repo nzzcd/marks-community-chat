@@ -144,6 +144,8 @@ body {
   margin: 6px 0 0;
   padding: 0;
   flex: 1;
+  /* rede de segurança: a lista nunca pode encolher até sumir */
+  min-height: 60px;
   overflow-y: auto;
 }
 
@@ -386,14 +388,37 @@ body {
 
   .window-body { flex-direction: column; min-height: 0; }
 
+  /* Painel de membros no celular: o painel rola por dentro quando o
+     conteúdo passa do limite, e a lista tem altura mínima garantida. O teto
+     de 40vh (e não maior) é proposital: ele reserva espaço para a área de
+     digitar — com o painel aberto, o campo de mensagem e o botão enviar
+     continuam dentro da tela, sem empurrar nada para fora da viewport. */
   .sidebar {
     width: 100%;
     border-right: none;
     border-bottom: 1px solid #c3d2e8;
-    max-height: 180px;
+    max-height: 40vh;
+    overflow-y: auto;
     display: none;
   }
   .sidebar.open { display: flex; }
+  /* "ONLINE" fica fixo no topo enquanto o painel rola */
+  .sidebar-title {
+    position: sticky;
+    top: 0;
+    background: #eef3fa;
+    z-index: 2;
+  }
+  .members {
+    /* espaço visível garantido para a lista; rola por dentro
+       quando há muitos membros */
+    flex: 1 1 auto;
+    min-height: 120px;
+  }
+  .members li { padding: 8px 6px; }
+  /* o rodapé nunca encolhe: quem cede espaço é a lista (que rola),
+     nunca o contrário */
+  .sidebar-footer { flex-shrink: 0; }
 
   .messages { height: 320px; }
   .watermark { font-size: 72px; letter-spacing: 10px; }
@@ -424,71 +449,6 @@ body {
   color: #1f4fa8;
   font-weight: bold;
 }
-
-/* ---------- ouvindo agora ---------- */
-.listening-box {
-  border-top: 1px solid #c3d2e8;
-  padding: 8px 4px 4px;
-  margin-top: 6px;
-}
-.listening-title {
-  font-size: 11px;
-  font-weight: bold;
-  letter-spacing: 1px;
-  color: #1a7a2e;
-  margin-bottom: 4px;
-}
-.listening-label {
-  display: block;
-  font-size: 11px;
-  color: #555;
-  margin-bottom: 4px;
-}
-.listening-box input[type="text"] {
-  width: 100%;
-  padding: 5px 6px;
-  margin-bottom: 4px;
-  border: 1px solid #9db3d6;
-  border-radius: 3px;
-  font-family: inherit;
-  font-size: 12px;
-}
-.listening-actions { display: flex; gap: 4px; }
-.listening-actions button {
-  flex: 1;
-  padding: 4px;
-  border: 1px solid #1f4fa8;
-  border-radius: 3px;
-  background: #2f6fd0;
-  color: #fff;
-  font-family: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-.listening-actions button:last-child {
-  background: #fff;
-  color: #1f4fa8;
-  border-color: #9db3d6;
-}
-.listening-error {
-  font-size: 11px;
-  color: #b3261e;
-  min-height: 14px;
-  margin-top: 2px;
-}
-
-/* música na lista de membros */
-.members li { flex-wrap: wrap; }
-.member-name { word-break: break-all; }
-.listening {
-  flex-basis: 100%;
-  margin-left: 16px;
-  font-size: 11px;
-  color: #1a7a2e;
-  text-decoration: none;
-  word-break: break-all;
-}
-.listening:hover { text-decoration: underline; }
 
 /* ---------- mural da escola ---------- */
 .mural {
@@ -707,8 +667,4 @@ body {
   }
   .mural-composer button { min-height: 48px; font-size: 15px; }
   .mural-composer .hint { text-align: center; }
-
-  /* campos do "ouvindo agora" também sem zoom no iOS */
-  .listening-box input[type="text"] { min-height: 44px; font-size: 16px; }
-  .listening-actions button { min-height: 44px; }
 }

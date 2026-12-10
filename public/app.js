@@ -44,12 +44,6 @@ const els = {
   btnPinNote: $('btnPinNote'),
   muralError: $('muralError'),
   muralQuotaLine: $('muralQuotaLine'),
-  listeningBox: $('listeningBox'),
-  spotifyInput: $('spotifyInput'),
-  spotifyTitleInput: $('spotifyTitleInput'),
-  btnSaveListening: $('btnSaveListening'),
-  btnClearListening: $('btnClearListening'),
-  listeningError: $('listeningError'),
 };
 
 let me = null;
@@ -60,7 +54,6 @@ let fmt = { bold: false, italic: false, underline: false };
 let currentView = 'chat';
 let muralNotes = [];
 let muralQuota = { muralLeft: 1, nextMuralAt: null };
-let listeningPrefilled = false;
 
 // ---------------------------------------------------------------------------
 // Utilidades
@@ -137,12 +130,6 @@ function clearUser() {
 // ---------------------------------------------------------------------------
 // Renderização
 // ---------------------------------------------------------------------------
-// Rótulo curto para um link do Spotify (o link em si, sem título legível).
-function shortSpotifyLabel(url) {
-  const clean = url.replace(/^https?:\/\//, '').replace(/^open\./, '');
-  return clean.length > 30 ? clean.slice(0, 28) + '…' : clean;
-}
-
 function renderMembers(members) {
   const online = members.filter((m) => m.status === 'online').length;
   els.onlineCountMobile.textContent = online;
@@ -156,13 +143,8 @@ function renderMembers(members) {
     .map((m) => {
       const cls = m.username === me ? ' class="me"' : '';
       const label = m.status === 'online' ? 'online' : m.status === 'ausente' ? 'ausente' : 'offline';
-      let listening = '';
-      if (m.listeningUrl) {
-        const shown = m.listeningTitle || shortSpotifyLabel(m.listeningUrl);
-        listening = `<a class="listening" href="${escapeHtml(m.listeningUrl)}" target="_blank" rel="noopener" title="abrir no spotify">♪ ${escapeHtml(shown)}</a>`;
-      }
       return `<li${cls}><span class="dot ${m.status}" title="${label}"></span>` +
-        `<span class="member-name">${escapeHtml(m.username)}</span>${m.username === me ? ' (você)' : ''}${listening}</li>`;
+        `<span class="member-name">${escapeHtml(m.username)}</span>${m.username === me ? ' (você)' : ''}</li>`;
     })
     .join('');
 }
@@ -276,11 +258,9 @@ function tickMuralCountdown() {
 
 function setLoggedIn(name) {
   me = name;
-  listeningPrefilled = false;
   els.meLabel.textContent = 'você é ' + name;
   els.registerBox.classList.add('hidden');
   els.chatBox.classList.remove('hidden');
-  els.listeningBox.classList.remove('hidden');
   els.muralComposer.classList.remove('hidden');
   els.muralLoginHint.classList.add('hidden');
   renderMuralQuota();
@@ -291,7 +271,6 @@ function setLoggedOut() {
   me = null;
   els.registerBox.classList.remove('hidden');
   els.chatBox.classList.add('hidden');
-  els.listeningBox.classList.add('hidden');
   els.muralComposer.classList.add('hidden');
   els.muralLoginHint.classList.remove('hidden');
   els.quotaLine.textContent = '';
@@ -343,11 +322,6 @@ async function fetchBoard() {
       }
       renderQuota();
       renderMuralQuota();
-      if (!listeningPrefilled) {
-        els.spotifyInput.value = data.me.listeningUrl || '';
-        els.spotifyTitleInput.value = data.me.listeningTitle || '';
-        listeningPrefilled = true;
-      }
     }
 
     const msgs = data.messages || [];
@@ -433,32 +407,6 @@ async function heartbeat() {
       body: JSON.stringify({ username: me }),
     });
   } catch (e) { /* próximo ciclo tenta de novo */ }
-}
-
-// ---------------------------------------------------------------------------
-// Ouvindo agora
-// ---------------------------------------------------------------------------
-async function saveListening(clear) {
-  if (!me) return;
-  const url = clear ? '' : els.spotifyInput.value.trim();
-  const title = clear ? '' : els.spotifyTitleInput.value.trim();
-  try {
-    els.listeningError.textContent = '';
-    await api('/api/listening', {
-      method: 'POST',
-      body: JSON.stringify({ username: me, url, title }),
-    });
-    if (clear) {
-      els.spotifyInput.value = '';
-      els.spotifyTitleInput.value = '';
-      els.listeningError.textContent = 'limpo!';
-    } else {
-      els.listeningError.textContent = 'salvo! todo mundo já pode ver ♪';
-    }
-    fetchBoard();
-  } catch (err) {
-    els.listeningError.textContent = err.message;
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -588,9 +536,6 @@ els.btnNudge.addEventListener('click', nudge);
 
 els.tabChat.addEventListener('click', () => switchView('chat'));
 els.tabMural.addEventListener('click', () => switchView('mural'));
-
-els.btnSaveListening.addEventListener('click', () => saveListening(false));
-els.btnClearListening.addEventListener('click', () => saveListening(true));
 
 els.btnPinNote.addEventListener('click', pinNote);
 
