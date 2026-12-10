@@ -152,13 +152,26 @@ body {
 .members li {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 7px;
   padding: 4px;
   font-size: 13px;
   border-radius: 4px;
-  word-break: break-all;
+  /* sem word-break: break-all — o nome nunca se parte no meio da palavra;
+     a linha só quebra entre os itens (ponto / nome / "(você)") ou depois
+     de "_" (via <wbr> no nome), e só em último caso dentro de uma palavra */
+  word-break: normal;
 }
 .members li.me { background: #dbe8fb; font-weight: bold; }
+
+/* nome do membro: só quebra dentro de uma palavra se ela sozinha não
+   couber na linha; <wbr> depois de "_" dá pontos de quebra sensatos */
+.member-name {
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+/* "(você)" nunca se parte no meio */
+.me-tag { white-space: nowrap; }
 
 .dot {
   width: 9px;
@@ -329,14 +342,6 @@ body {
   cursor: pointer;
 }
 .composer button:disabled { opacity: 0.5; cursor: default; }
-
-.switch-btn {
-  background: #fff !important;
-  color: #1f4fa8 !important;
-  border-color: #9db3d6 !important;
-  font-size: 12px !important;
-  padding: 6px 9px !important;
-}
 
 .me-label {
   font-size: 12.5px;
@@ -536,11 +541,14 @@ body {
 .mural-composer textarea {
   flex: 2;
   min-width: 160px;
-  padding: 7px 9px;
+  min-height: 64px;
+  padding: 9px 10px;
   border: 1px solid #9db3d6;
   border-radius: 3px;
   font-family: inherit;
   font-size: 13.5px;
+  line-height: 1.45;
+  box-sizing: border-box;
   resize: vertical;
 }
 .mural-composer button {

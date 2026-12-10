@@ -27,7 +27,6 @@ const els = {
   meLabel: $('meLabel'),
   messageInput: $('messageInput'),
   btnSend: $('btnSend'),
-  btnSwitchUser: $('btnSwitchUser'),
   errorLine: $('errorLine'),
   clockDate: $('clockDate'),
   clockTime: $('clockTime'),
@@ -141,8 +140,10 @@ function renderMembers(members) {
     .map((m) => {
       const cls = m.username === me ? ' class="me"' : '';
       const label = m.status === 'online' ? 'online' : m.status === 'ausente' ? 'ausente' : 'offline';
+      // <wbr> depois de "_" permite quebrar o nome só em pontos sensatos
+      const shown = escapeHtml(m.username).replace(/_/g, '_<wbr>');
       return `<li${cls}><span class="dot ${m.status}" title="${label}"></span>` +
-        `<span class="member-name">${escapeHtml(m.username)}</span>${m.username === me ? ' (você)' : ''}</li>`;
+        `<span class="member-name">${shown}</span>${m.username === me ? ' <span class="me-tag">(você)</span>' : ''}</li>`;
     })
     .join('');
 }
@@ -478,12 +479,6 @@ els.usernameInput.addEventListener('keydown', (e) => {
 els.btnSend.addEventListener('click', sendMessage);
 els.messageInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') sendMessage();
-});
-
-els.btnSwitchUser.addEventListener('click', () => {
-  clearUser();
-  setLoggedOut();
-  fetchBoard();
 });
 
 els.btnNudge.addEventListener('click', nudge);
