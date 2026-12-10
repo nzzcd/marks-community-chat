@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>St. Mark's - Community Chat</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <div class="monitor" id="monitor">
+      <!-- barra de título -->
+      <div class="titlebar">
+        <span class="titlebar-dot"></span>
+        <span class="titlebar-name">St. Mark's - Community Chat</span>
+        <span class="titlebar-buttons"><span>_</span><span>▢</span><span>×</span></span>
+      </div>
+
+      <!-- abas: chat / mural -->
+      <div class="view-tabs">
+        <button type="button" class="view-tab active" id="tabChat">💬 chat</button>
+        <button type="button" class="view-tab" id="tabMural">📌 mural da escola</button>
+      </div>
+
+      <!-- barra de membros no celular -->
+      <button class="members-toggle" id="membersToggle" type="button">
+        👥 membros online (<span id="onlineCountMobile">0</span>) ▾
+      </button>
+
+      <div class="window-body">
+        <!-- lista de membros -->
+        <aside class="sidebar" id="sidebar">
+          <div class="sidebar-title">ONLINE</div>
+          <ul class="members" id="membersList"></ul>
+
+          <!-- ouvindo agora -->
+          <div class="listening-box hidden" id="listeningBox">
+            <div class="listening-title">♪ ouvindo agora</div>
+            <label class="listening-label" for="spotifyInput">o que você está ouvindo? cole o link do spotify</label>
+            <input type="text" id="spotifyInput" placeholder="https://open.spotify.com/track/..." autocomplete="off">
+            <input type="text" id="spotifyTitleInput" maxlength="80" placeholder="nome da música (opcional)" autocomplete="off">
+            <div class="listening-actions">
+              <button type="button" id="btnSaveListening">salvar</button>
+              <button type="button" id="btnClearListening">limpar</button>
+            </div>
+            <div class="listening-error" id="listeningError"></div>
+          </div>
+
+          <div class="sidebar-footer">FHS</div>
+        </aside>
+
+        <!-- área do chat -->
+        <main class="chat" id="chatView">
+          <div class="messages" id="messages">
+            <div class="watermark" aria-hidden="true">FHS</div>
+            <div id="messagesInner"></div>
+          </div>
+
+          <!-- barra de formatação -->
+          <div class="toolbar">
+            <label class="toolbar-label" for="fontSelect">fonte:</label>
+            <select id="fontSelect">
+              <option value="Tahoma, sans-serif">Tahoma</option>
+              <option value="Verdana, sans-serif">Verdana</option>
+              <option value="Arial, sans-serif">Arial</option>
+              <option value="'Comic Sans MS', 'Comic Sans', cursive">Comic Sans</option>
+              <option value="'Courier New', monospace">Courier New</option>
+              <option value="Georgia, serif">Georgia</option>
+              <option value="'Times New Roman', serif">Times New Roman</option>
+            </select>
+            <button type="button" class="fmt-btn" id="btnBold" title="negrito"><b>B</b></button>
+            <button type="button" class="fmt-btn" id="btnItalic" title="itálico"><i>I</i></button>
+            <button type="button" class="fmt-btn" id="btnUnderline" title="sublinhado"><u>U</u></button>
+            <button type="button" class="nudge-btn" id="btnNudge">📣 chamar atenção</button>
+          </div>
+
+          <!-- cadastro / envio -->
+          <div class="composer" id="registerBox">
+            <input type="text" id="usernameInput" maxlength="20" placeholder="escolha seu username" autocomplete="off">
+            <button type="button" id="btnRegister">entrar</button>
+            <span class="hint">o nome fica salvo neste navegador</span>
+          </div>
+
+          <div class="composer hidden" id="chatBox">
+            <span class="me-label" id="meLabel"></span>
+            <input type="text" id="messageInput" maxlength="500" placeholder="digite sua mensagem..." autocomplete="off">
+            <button type="button" id="btnSend">enviar</button>
+            <button type="button" class="switch-btn" id="btnSwitchUser">trocar de usuário</button>
+          </div>
+          <div class="quota-line" id="quotaLine"></div>
+          <div class="error-line" id="errorLine"></div>
+        </main>
+
+        <!-- mural da escola -->
+        <main class="mural hidden" id="muralView">
+          <div class="mural-board" id="muralBoard"></div>
+          <div class="mural-composer hidden" id="muralComposer">
+            <input type="text" id="muralTitleInput" maxlength="80" placeholder="título do bilhete" autocomplete="off">
+            <textarea id="muralTextInput" maxlength="200" rows="2" placeholder="escreva seu recado (até 200 caracteres)..."></textarea>
+            <button type="button" id="btnPinNote">📌 fixar no mural</button>
+            <span class="hint">1 recado por hora · os recados somem após 1 hora · fixar no mural não gasta suas mensagens da hora</span>
+          </div>
+          <div class="mural-quota-line" id="muralQuotaLine"></div>
+          <div class="mural-login-hint hidden" id="muralLoginHint">cadastre um username no chat para fixar bilhetes no mural</div>
+          <div class="error-line" id="muralError"></div>
+        </main>
+      </div>
+
+      <!-- rodapé com relógio -->
+      <div class="statusbar">
+        <span>MONITOR · 2004</span>
+        <span class="statusbar-clock"><span id="clockDate"></span> · <span id="clockTime"></span></span>
+      </div>
+    </div>
+    <p class="page-note">st. mark's - community chat · fhs</p>
+  </div>
+
+<script src="app.js"></script>
+</body>
+</html>
