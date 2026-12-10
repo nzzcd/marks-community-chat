@@ -28,7 +28,6 @@ const els = {
   messageInput: $('messageInput'),
   btnSend: $('btnSend'),
   btnSwitchUser: $('btnSwitchUser'),
-  quotaLine: $('quotaLine'),
   errorLine: $('errorLine'),
   clockDate: $('clockDate'),
   clockTime: $('clockTime'),
@@ -47,7 +46,6 @@ const els = {
 };
 
 let me = null;
-let quota = { messagesLeft: 3, nextMessageAt: null };
 let lastMessageId = 0;
 let lastNudgeId = 0;
 let fmt = { bold: false, italic: false, underline: false };
@@ -188,41 +186,6 @@ function renderMessages(messages) {
   if (nearBottom) els.messages.scrollTop = els.messages.scrollHeight;
 }
 
-function renderQuota() {
-  if (!me) {
-    els.quotaLine.textContent = '';
-    els.quotaLine.classList.remove('locked');
-    return;
-  }
-
-  if (quota.messagesLeft > 0) {
-    els.quotaLine.textContent =
-      `você ainda pode enviar ${quota.messagesLeft} de 3 mensagens nesta hora`;
-    els.quotaLine.classList.remove('locked');
-    els.messageInput.disabled = false;
-    els.btnSend.disabled = false;
-  } else {
-    els.quotaLine.classList.add('locked');
-    els.messageInput.disabled = true;
-    els.btnSend.disabled = true;
-    tickCountdown(); // preenche a contagem regressiva
-  }
-}
-
-function tickCountdown() {
-  if (!me || quota.messagesLeft > 0 || !quota.nextMessageAt) return;
-  const ms = quota.nextMessageAt - Date.now();
-  if (ms <= 0) {
-    els.quotaLine.textContent = 'liberado! atualizando...';
-    fetchBoard();
-    return;
-  }
-  const totalSec = Math.ceil(ms / 1000);
-  const min = Math.floor(totalSec / 60);
-  const sec = String(totalSec % 60).padStart(2, '0');
-  els.quotaLine.textContent = `limite de 3 mensagens atingido — próxima mensagem em ${min}:${sec}`;
-}
-
 // Linha de cota do mural: 1 recado por hora, com contagem regressiva.
 function renderMuralQuota() {
   if (!me) {
@@ -273,8 +236,6 @@ function setLoggedOut() {
   els.chatBox.classList.add('hidden');
   els.muralComposer.classList.add('hidden');
   els.muralLoginHint.classList.remove('hidden');
-  els.quotaLine.textContent = '';
-  els.quotaLine.classList.remove('locked');
   els.muralQuotaLine.textContent = '';
   els.muralQuotaLine.classList.remove('locked');
   showError('');
@@ -316,11 +277,9 @@ async function fetchBoard() {
     }
 
     if (data.me) {
-      quota = { messagesLeft: data.me.messagesLeft, nextMessageAt: data.me.nextMessageAt };
       if (typeof data.me.muralLeft === 'number') {
         muralQuota = { muralLeft: data.me.muralLeft, nextMuralAt: data.me.nextMuralAt };
       }
-      renderQuota();
       renderMuralQuota();
     }
 
@@ -353,8 +312,6 @@ async function register() {
     });
     saveUser(data.username);
     setLoggedIn(data.username);
-    quota = { messagesLeft: data.messagesLeft, nextMessageAt: data.nextMessageAt };
-    renderQuota();
     fetchBoard();
   } catch (err) {
     showError(err.message);
@@ -378,12 +335,9 @@ async function sendMessage() {
       }),
     });
     els.messageInput.value = '';
-    quota = { messagesLeft: data.messagesLeft, nextMessageAt: data.nextMessageAt };
-    renderQuota();
     fetchBoard();
   } catch (err) {
     showError(err.message);
-    if (err.message.includes('3 mensagens')) fetchBoard();
   }
 }
 
@@ -573,7 +527,6 @@ if (!savedUser) els.muralLoginHint.classList.remove('hidden');
 
 tickClock();
 setInterval(tickClock, 1000);
-setInterval(tickCountdown, 1000);
 setInterval(tickMuralCountdown, 1000);
 fetchBoard();
 setInterval(() => {
