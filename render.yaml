@@ -1,0 +1,16 @@
+# Render — St. Mark's Community Chat
+# Deploy de um único serviço web (plano gratuito).
+# O servidor Node.js serve o frontend e a API na mesma porta.
+
+services:
+  - type: web
+    name: st-marks-community-chat
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production

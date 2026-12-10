@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.21.2"},"description":"St. Mark's - Community Chat: sala de chat em tempo real estilo 2004, com cadastro de username, limite de 3 mensagens por hora e lista de membros online.","engines":{"node":">=22.5"},"license":"MIT","main":"server.js","name":"st-marks-community-chat","scripts":{"start":"node server.js"},"version":"1.0.0"}
