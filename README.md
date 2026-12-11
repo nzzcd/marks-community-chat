@@ -16,8 +16,7 @@ abre o mesmo link vê as mensagens e a lista de membros ao vivo.
   conforme a última atividade de cada membro.
 - **chamar atenção:** o botão 📣 balança a janela inteira pra todo mundo e
   deixa uma linha no chat.
-- **formatação:** dá pra trocar a fonte da sala inteira (fica salva no
-  navegador) e usar negrito, itálico e sublinhado ao escrever.
+- **formatação:** dá pra usar negrito, itálico e sublinhado ao escrever.
 - **visual 2004:** monitor bege, barra azul, marca d'água "FHS" bem clarinha
   atrás das mensagens, datas em **2004** e relógio no rodapé.
 - **mural da escola:** aba 📌 ao lado do chat, um quadro de cortiça onde

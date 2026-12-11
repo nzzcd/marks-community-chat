@@ -110,7 +110,7 @@ function boardPayload(me) {
 
   const messages = db
     .prepare(
-      `SELECT id, username, kind, text, bold, italic, underline, font, created_at
+      `SELECT id, username, kind, text, bold, italic, underline, created_at
          FROM messages ORDER BY created_at ASC, id ASC LIMIT 500`
     )
     .all()
@@ -122,7 +122,6 @@ function boardPayload(me) {
       bold: !!m.bold,
       italic: !!m.italic,
       underline: !!m.underline,
-      font: m.font || '',
       created_at: m.created_at,
     }));
 
@@ -191,7 +190,7 @@ app.post('/api/register', (req, res) => {
   res.status(201).json({ username });
 });
 
-// POST /api/message  { username, text, bold, italic, underline, font }
+// POST /api/message  { username, text, bold, italic, underline }
 // Envia uma mensagem. Sem limite de quantidade: pode enviar quantas quiser.
 app.post('/api/message', (req, res) => {
   const username = typeof req.body.username === 'string' ? req.body.username.trim() : '';
@@ -207,8 +206,8 @@ app.post('/api/message', (req, res) => {
 
   const info = db
     .prepare(
-      `INSERT INTO messages (username, kind, text, bold, italic, underline, font, created_at)
-       VALUES (?, 'message', ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO messages (username, kind, text, bold, italic, underline, created_at)
+       VALUES (?, 'message', ?, ?, ?, ?, ?)`
     )
     .run(
       username,
@@ -216,7 +215,6 @@ app.post('/api/message', (req, res) => {
       req.body.bold ? 1 : 0,
       req.body.italic ? 1 : 0,
       req.body.underline ? 1 : 0,
-      typeof req.body.font === 'string' ? req.body.font.slice(0, 60) : '',
       now()
     );
 
