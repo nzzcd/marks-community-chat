@@ -2,7 +2,6 @@
 // Polling a cada 3s (sem serviços externos). Username salvo em localStorage.
 
 const USER_KEY = 'stmarks-community-chat-username';
-const FONT_KEY = 'stmarks-community-chat-font';
 const POLL_MS = 3000;
 
 const $ = (id) => document.getElementById(id);
@@ -15,7 +14,6 @@ const els = {
   onlineCountMobile: $('onlineCountMobile'),
   messages: $('messages'),
   messagesInner: $('messagesInner'),
-  fontSelect: $('fontSelect'),
   btnBold: $('btnBold'),
   btnItalic: $('btnItalic'),
   btnUnderline: $('btnUnderline'),
@@ -98,20 +96,6 @@ function showError(msg) {
   els.errorLine.textContent = msg || '';
 }
 
-function applyFont(font) {
-  els.messages.style.fontFamily = font;
-  els.fontSelect.value = font;
-  try { localStorage.setItem(FONT_KEY, font); } catch (e) { /* sem storage */ }
-}
-
-function loadSavedFont() {
-  let saved = null;
-  try { saved = localStorage.getItem(FONT_KEY); } catch (e) { /* sem storage */ }
-  if (saved && [...els.fontSelect.options].some((o) => o.value === saved)) {
-    applyFont(saved);
-  }
-}
-
 function loadSavedUser() {
   try { return localStorage.getItem(USER_KEY) || null; } catch (e) { return null; }
 }
@@ -174,7 +158,6 @@ function renderMessages(messages) {
       m.bold ? 'font-weight:bold' : '',
       m.italic ? 'font-style:italic' : '',
       m.underline ? 'text-decoration:underline' : '',
-      m.font ? `font-family:${m.font}` : '',
     ].filter(Boolean).join(';');
 
     html += `<div class="msg"><span class="time">${fmtTime(m.created_at)}</span>` +
@@ -332,7 +315,6 @@ async function sendMessage() {
         bold: fmt.bold,
         italic: fmt.italic,
         underline: fmt.underline,
-        font: els.fontSelect.value,
       }),
     });
     els.messageInput.value = '';
@@ -488,8 +470,6 @@ els.tabMural.addEventListener('click', () => switchView('mural'));
 
 els.btnPinNote.addEventListener('click', pinNote);
 
-els.fontSelect.addEventListener('change', () => applyFont(els.fontSelect.value));
-
 function bindFmt(btn, key) {
   btn.addEventListener('click', () => {
     fmt[key] = !fmt[key];
@@ -515,7 +495,6 @@ els.membersToggle.addEventListener('click', () => {
 // ---------------------------------------------------------------------------
 // Início
 // ---------------------------------------------------------------------------
-loadSavedFont();
 const savedUser = loadSavedUser();
 if (savedUser) setLoggedIn(savedUser);
 if (!savedUser) els.muralLoginHint.classList.remove('hidden');
